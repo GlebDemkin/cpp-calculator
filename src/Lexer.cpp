@@ -29,94 +29,113 @@ std::runtime_error error(std::string const& message, std::size_t position)
 
 }
 
-Lexer::Lexer(std::string const& input) : input_(input)
+Lexer::Lexer(std::string const& input) : _input(input)
 {
 }
 
-Token Lexer::next() 
+Token Lexer::next()
 {
-    while (position_ < input_.size() && space(input_[position_])) 
-    {
-        // Пропускаем пробельные символы
-        ++position_;
-    }
+    skipWhitespace();
 
-    // Создаётся токен и запоминается его начальная позиция
-    Token token;
-    token.position = position_;
-    if (position_ == input_.size()) 
+    if (_position == _input.size())
     {
+        Token token;
+        token.position = _position;
         return token;
     }
 
-    /*
-    Если символы ещё остались:
-        Читает цифры до точки
-        Если встречает точку — пропускает её
-        Читает цифры после точки
-        Проверяет, встретилась ли хотя бы одна цифра
-    */
-    char value = input_[position_];
-    if (digit(value) || value == '.') 
+    const char value = _input[_position];
+    if (digit(value) || value == '.')
     {
-        bool hasDigit = false;
-        while (position_ < input_.size() && digit(input_[position_])) 
+        return readNumberToken();
+    }
+    if (letter(value))
+    {
+        return readIdentifierToken();
+    }
+    return readSymbolToken();
+}
+
+void Lexer::skipWhitespace()
+{
+    while (_position < _input.size() && space(_input[_position]))
+    {
+        ++_position;
+    }
+}
+
+Token Lexer::readNumberToken()
+{
+    Token token;
+    token.position = _position;
+
+    // Читаем цифры до и после точки. Хотя бы одна цифра обязательна.
+    bool hasDigit = false;
+    while (_position < _input.size() && digit(_input[_position]))
+    {
+        hasDigit = true;
+        ++_position;
+    }
+    if (_position < _input.size() && _input[_position] == '.')
+    {
+        ++_position;
+        while (_position < _input.size() && digit(_input[_position]))
         {
             hasDigit = true;
-            ++position_;
+            ++_position;
         }
-        if (position_ < input_.size() && input_[position_] == '.') 
-        {
-            ++position_;
-            while (position_ < input_.size() && digit(input_[position_])) 
-            {
-                hasDigit = true;
-                ++position_;
-            }
-        }
-        if (!hasDigit) 
-        {
-            throw error("Ожидалось число", token.position);
-        }
-
-        // После выделения числа извлекаем часть строки
-        token.kind = TokenKind::Number;
-        token.text = input_.substr(token.position, position_ - token.position);
-        try 
-        {
-            token.number = std::stod(token.text); // Преобразуем строку в double
-        }
-        catch (std::exception const&) 
-        {
-            throw error("Число выходит за допустимый диапазон", token.position);
-        }
-        return token;
     }
-
-    // Если встретили букву или "_"
-    if (letter(value)) 
+    if (!hasDigit)
     {
-        ++position_;
-        while (position_ < input_.size() && (letter(input_[position_]) || digit(input_[position_]))) 
-        {
-            ++position_;
-        }
-        token.kind = TokenKind::Identifier;
-        token.text = input_.substr(token.position, position_ - token.position);
-        return token;
+        throw error("Ожидалось число", token.position);
     }
+
+    // После выделения числа извлекаем часть строки
+    token.kind = TokenType::Number;
+    token.text = _input.substr(token.position, _position - token.position);
+    try
+    {
+        token.number = std::stod(token.text); // Преобразуем строку в double
+    }
+    catch (std::exception const&)
+    {
+        throw error("Число выходит за допустимый диапазон", token.position);
+    }
+    return token;
+}
+
+Token Lexer::readIdentifierToken()
+{
+    Token token;
+    token.position = _position;
+
+    ++_position;
+    while (_position < _input.size() && (letter(_input[_position]) || digit(_input[_position])))
+    {
+        ++_position;
+    }
+    token.kind = TokenType::Identifier;
+    token.text = _input.substr(token.position, _position - token.position);
+    return token;
+}
+
+Token Lexer::readSymbolToken()
+{
+    Token token;
+    token.position = _position;
 
     // Операции и скобки
-    ++position_;
-    switch (value) 
+    const char value = _input[_position];
+    ++_position;
+    switch (value)
     {
-    case '+': token.kind = TokenKind::Plus; break;
-    case '-': token.kind = TokenKind::Minus; break;
-    case '*': token.kind = TokenKind::Multiply; break;
-    case '/': token.kind = TokenKind::Divide; break;
-    case '^': token.kind = TokenKind::Power; break;
-    case '(': token.kind = TokenKind::LeftParenthesis; break;
-    case ')': token.kind = TokenKind::RightParenthesis; break;
+    case '+': token.kind = TokenType::Plus; break;
+    case '-': token.kind = TokenType::Minus; break;
+    case '*': token.kind = TokenType::Multiply; break;
+    case '/': token.kind = TokenType::Divide; break;
+    case '^': token.kind = TokenType::Power; break;
+    case '(': token.kind = TokenType::LeftParenthesis; break;
+    case ')': token.kind = TokenType::RightParenthesis; break;
     default: throw error("Недопустимый символ", token.position);
     }
     return token;

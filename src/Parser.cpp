@@ -29,7 +29,7 @@ Parser::Parser(std::string const& input, PluginManager const& plugins) : lexer_(
     readNextToken(); // Первый вызов в конструкторе нужен, чтобы к началу вычисления current_ уже содержал первый токен
 }
 
-void Parser::expect(TokenKind kind, std::string const& message) 
+void Parser::expect(TokenType kind, std::string const& message)
 {
     if (current_.kind != kind) 
     {
@@ -41,7 +41,7 @@ void Parser::expect(TokenKind kind, std::string const& message)
 double Parser::evaluate() 
 {
     double result = parseSum();
-    if (current_.kind != TokenKind::End) 
+    if (current_.kind != TokenType::End)
     {
         throw error("Лишние символы или пропущен знак операции", current_.position);
     }
@@ -51,12 +51,12 @@ double Parser::evaluate()
 double Parser::parseSum() 
 {
     double result = parseProduct();
-    while (current_.kind == TokenKind::Plus || current_.kind == TokenKind::Minus) 
+    while (current_.kind == TokenType::Plus || current_.kind == TokenType::Minus)
     {
         Token operation = current_;
         readNextToken();
         double right = parseProduct();
-        if (operation.kind == TokenKind::Plus) 
+        if (operation.kind == TokenType::Plus)
         {
             result = checked(result + right, operation.position);
         } 
@@ -71,12 +71,12 @@ double Parser::parseSum()
 double Parser::parseProduct() 
 {
     double result = parseUnary();
-    while (current_.kind == TokenKind::Multiply || current_.kind == TokenKind::Divide) 
+    while (current_.kind == TokenType::Multiply || current_.kind == TokenType::Divide)
     {
         Token operation = current_;
         readNextToken();
         double right = parseUnary();
-        if (operation.kind == TokenKind::Multiply) 
+        if (operation.kind == TokenType::Multiply)
         {
             result = checked(result * right, operation.position);
         } 
@@ -101,12 +101,12 @@ double Parser::parseUnary()
     }
 
     double result;
-    if (current_.kind == TokenKind::Plus) 
+    if (current_.kind == TokenType::Plus)
     {
         readNextToken();
         result = parseUnary(); // Метод вызывает самого себя, чтобы поддерживать последовательность знаков
     }
-    else if (current_.kind == TokenKind::Minus) 
+    else if (current_.kind == TokenType::Minus)
     {
         readNextToken();
         result = -parseUnary();
@@ -122,7 +122,7 @@ double Parser::parseUnary()
 double Parser::parsePower() 
 {
     double base = parsePrimary(); // Получаем основание степени
-    if (current_.kind != TokenKind::Power) 
+    if (current_.kind != TokenType::Power)
     {
         return base;
     }
@@ -143,26 +143,26 @@ double Parser::parsePower()
 
 double Parser::parsePrimary()
 {
-    if (current_.kind == TokenKind::Number) 
+    if (current_.kind == TokenType::Number)
     {
         double value = current_.number;
         readNextToken();
         return value;
     }
-    if (current_.kind == TokenKind::LeftParenthesis) 
+    if (current_.kind == TokenType::LeftParenthesis)
     {
         readNextToken();
         double value = parseSum();
-        expect(TokenKind::RightParenthesis, "Ожидалась закрывающая скобка ')'"); // Проверяет закрывающую скобку и переходит дальше
+        expect(TokenType::RightParenthesis, "Ожидалась закрывающая скобка ')'"); // Проверяет закрывающую скобку и переходит дальше
         return value;
     }
-    if (current_.kind == TokenKind::Identifier) 
+    if (current_.kind == TokenType::Identifier)
     {
         std::string name = current_.text;
         readNextToken();
-        expect(TokenKind::LeftParenthesis, "После имени функции ожидалась скобка '('");
+        expect(TokenType::LeftParenthesis, "После имени функции ожидалась скобка '('");
         double argument = parseSum();
-        expect(TokenKind::RightParenthesis, "После аргумента ожидалась скобка ')'");
+        expect(TokenType::RightParenthesis, "После аргумента ожидалась скобка ')'");
         return plugins_.call(name, argument); // Менеджер плагинов находит функцию и вызывает её
     }
     throw error("Ожидалось число, функция или выражение в скобках", current_.position);

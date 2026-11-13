@@ -5,7 +5,7 @@ if(NOT WIN32)
     message(FATAL_ERROR "This calculator uses Windows DLLs.")
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # Приложение и DLL используют одну динамическую библиотеку среды C++.
@@ -27,6 +27,7 @@ foreach(name IN ITEMS sin ln sqrt)
     add_library(${name}_plugin MODULE plugins/${name}.cpp)
     set_target_properties(${name}_plugin PROPERTIES
         PREFIX ""
+        OUTPUT_NAME "func${name}"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>/plugins"
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin/$<CONFIG>/plugins"
     )

@@ -16,7 +16,7 @@ SharedLibrary::SharedLibrary(std::filesystem::path const& path) : module_(LoadLi
 {
     if (module_ == nullptr) 
     {
-        throw std::runtime_error("Не удалось загрузить DLL: " + path.u8string()); // path.u8string() преобразует путь в строку UTF-8
+        throw std::runtime_error("Не удалось загрузить DLL");
     }
 }
 

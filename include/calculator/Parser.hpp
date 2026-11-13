@@ -22,7 +22,7 @@ private:
     { 
         current_ = lexer_.next();  // Получить следующий токен
     }
-    void expect(TokenKind kind, std::string const& message);
+    void expect(TokenType kind, std::string const& message);
     double parseSum();
     double parseProduct();
     double parseUnary();

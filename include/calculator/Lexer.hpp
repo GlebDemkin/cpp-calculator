@@ -6,7 +6,7 @@
 namespace calculator 
 {
 
-enum class TokenKind 
+enum class TokenType
 {
     Number, Identifier, Plus, Minus, Multiply, Divide, Power,
     LeftParenthesis, RightParenthesis, End
@@ -14,7 +14,7 @@ enum class TokenKind
 
 struct Token 
 {
-    TokenKind kind = TokenKind::End;
+    TokenType kind = TokenType::End;
     double number  = 0;
     std::string text;
     std::size_t position = 0;
@@ -27,8 +27,13 @@ public:
     Token next();
 
 private:
-    std::string input_;
-    std::size_t position_ = 0;
+    void skipWhitespace();
+    Token readNumberToken();
+    Token readIdentifierToken();
+    Token readSymbolToken();
+
+    std::string _input;
+    std::size_t _position = 0;
 };
 
 }

@@ -11,15 +11,15 @@ namespace
 
 bool isDll(std::filesystem::path const& path) 
 {
-    std::string extension = path.extension().u8string();
-    for (char& character : extension) 
+    std::wstring extension = path.extension().wstring();
+    for (wchar_t& character : extension)
     {
-        if (character >= 'A' && character <= 'Z') 
+        if (character >= L'A' && character <= L'Z')
         {
-            character = static_cast<char>(character - 'A' + 'a');
+            character = static_cast<wchar_t>(character - L'A' + L'a');
         }
     }
-    return extension == ".dll";
+    return extension == L".dll";
 }
 
 }
@@ -74,11 +74,11 @@ std::vector<std::string> PluginManager::loadDirectory(std::filesystem::path cons
             } 
             catch (std::exception const& error) 
             {
-                messages.push_back("Пропущен плагин " + file.path().filename().u8string() + ": " + error.what());
+                messages.push_back("Пропущен плагин " + file.path().filename().string() + ": " + error.what());
             } 
             catch (...) 
             {
-                messages.push_back("Пропущен плагин " + file.path().filename().u8string() + ": неизвестное исключение");
+                messages.push_back("Пропущен плагин " + file.path().filename().string() + ": неизвестное исключение");
             }
         }
         if (functions_.empty()) 
