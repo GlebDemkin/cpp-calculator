@@ -1,46 +1,59 @@
 #include "calculator/Parser.hpp"
+#include "BinaryOperators.hpp"
 
 #include <cmath>
 #include <stdexcept>
 
-namespace calculator 
+namespace calculator
 {
-namespace 
+namespace
 {
 
-std::runtime_error error(std::string const& message, std::size_t position) 
+std::runtime_error error(std::string const& message, std::size_t position)
 {
     return std::runtime_error(message + " (позиция " + std::to_string(position + 1) + ")");
 }
 
-double checked(double value, std::size_t position)  // Проверяет, что результат конечный: не получилась бесконечность или NaN
+constexpr unsigned maxExpressionDepth = 256;
+// Знак связывает сильнее умножения, но слабее степени: -2^2 = -(2^2).
+constexpr int unaryPriority = 30;
+
+double applyOperator(operators::BinaryOperator const& operation, double left, double right, std::size_t position)
 {
-    if (!std::isfinite(value)) 
+    try
     {
-        throw error("Недопустимый результат или переполнение", position);
+        const double result = operation.evaluate(left, right);
+        if (!std::isfinite(result))
+        {
+            throw std::runtime_error("Недопустимый результат или переполнение");
+        }
+        return result;
     }
-    return value;
+    catch (std::runtime_error const& failure)
+    {
+        throw error(failure.what(), position);
+    }
 }
 
 }
 
-Parser::Parser(std::string const& input, PluginManager const& plugins) : lexer_(input), plugins_(plugins) 
+Parser::Parser(std::string const& input, PluginManager const& plugins) : lexer_(input), plugins_(plugins)
 {
-    readNextToken(); // Первый вызов в конструкторе нужен, чтобы к началу вычисления current_ уже содержал первый токен
+    readNextToken(); // К началу вычисления current_ уже содержит первый токен.
 }
 
 void Parser::expect(TokenType kind, std::string const& message)
 {
-    if (current_.kind != kind) 
+    if (current_.kind != kind)
     {
         throw error(message, current_.position);
     }
     readNextToken();
 }
 
-double Parser::evaluate() 
+double Parser::evaluate()
 {
-    double result = parseSum();
+    double result = parseExpression();
     if (current_.kind != TokenType::End)
     {
         throw error("Лишние символы или пропущен знак операции", current_.position);
@@ -48,100 +61,46 @@ double Parser::evaluate()
     return result;
 }
 
-double Parser::parseSum() 
+double Parser::parseExpression(int minPriority, unsigned depth)
 {
-    double result = parseProduct();
-    while (current_.kind == TokenType::Plus || current_.kind == TokenType::Minus)
-    {
-        Token operation = current_;
-        readNextToken();
-        double right = parseProduct();
-        if (operation.kind == TokenType::Plus)
-        {
-            result = checked(result + right, operation.position);
-        } 
-        else 
-        {
-            result = checked(result - right, operation.position);
-        }
-    }
-    return result;
-}
-
-double Parser::parseProduct() 
-{
-    double result = parseUnary();
-    while (current_.kind == TokenType::Multiply || current_.kind == TokenType::Divide)
-    {
-        Token operation = current_;
-        readNextToken();
-        double right = parseUnary();
-        if (operation.kind == TokenType::Multiply)
-        {
-            result = checked(result * right, operation.position);
-        } 
-        else 
-        {
-            if (right == 0) 
-            {
-                throw error("Деление на ноль", operation.position);
-            }
-            result = checked(result / right, operation.position);
-        }
-    }
-    return result;
-}
-
-double Parser::parseUnary() 
-{
-    // Ограничение защищает стек вызовов при слишком глубокой вложенности
-    if (++depth_ > 256) // depth_ считает незавершённые вызовы parseUnary()
+    if (depth > maxExpressionDepth)
     {
         throw error("Слишком большая вложенность выражения", current_.position);
     }
 
-    double result;
-    if (current_.kind == TokenType::Plus)
+    double left = parseOperand(depth);
+    while (current_.kind == TokenType::Operator)
     {
+        const auto* operation = operators::findBinaryOperator(current_.symbol);
+        if (operation == nullptr || operation->priority < minPriority)
+        {
+            break;
+        }
+
+        const std::size_t position = current_.position;
+        // Для левой группировки оператор того же приоритета остаётся внешнему вызову.
+        const int rightMinPriority = operation->priority
+            + (operation->associativity == operators::Associativity::Left ? 1 : 0);
         readNextToken();
-        result = parseUnary(); // Метод вызывает самого себя, чтобы поддерживать последовательность знаков
+        const double right = parseExpression(rightMinPriority, depth + 1);
+        left = applyOperator(*operation, left, right, position);
     }
-    else if (current_.kind == TokenType::Minus)
-    {
-        readNextToken();
-        result = -parseUnary();
-    }
-    else
-    {
-        result = parsePower();
-    }
-    --depth_; // Перед нормальным выходом из метода счётчик уменьшается
-    return result;
+    return left;
 }
 
-double Parser::parsePower() 
+double Parser::parseOperand(unsigned depth)
 {
-    double base = parsePrimary(); // Получаем основание степени
-    if (current_.kind != TokenType::Power)
+    if (current_.kind == TokenType::Operator && (current_.symbol == '+' || current_.symbol == '-'))
     {
-        return base;
+        const char sign = current_.symbol;
+        readNextToken();
+        const double operand = parseExpression(unaryPriority, depth + 1);
+        return sign == '-' ? -operand : operand;
     }
-
-    std::size_t position = current_.position;
-    readNextToken();
-    double exponent = parseUnary(); // Показатель читается через parseUnary(), поэтому допустим отрицательный знак
-    if (std::trunc(exponent) != exponent) // std::trunc() отбрасывает дробную часть
-    {
-        throw error("Показатель степени должен быть целым", position);
-    }
-    if (base == 0 && exponent <= 0) 
-    {
-        throw error("Нельзя вычислить 0^0 или ноль в отрицательной степени", position);
-    }
-    return checked(std::pow(base, exponent), position);
+    return parsePrimary(depth);
 }
 
-double Parser::parsePrimary()
+double Parser::parsePrimary(unsigned depth)
 {
     if (current_.kind == TokenType::Number)
     {
@@ -152,8 +111,8 @@ double Parser::parsePrimary()
     if (current_.kind == TokenType::LeftParenthesis)
     {
         readNextToken();
-        double value = parseSum();
-        expect(TokenType::RightParenthesis, "Ожидалась закрывающая скобка ')'"); // Проверяет закрывающую скобку и переходит дальше
+        double value = parseExpression(0, depth + 1);
+        expect(TokenType::RightParenthesis, "Ожидалась закрывающая скобка ')'");
         return value;
     }
     if (current_.kind == TokenType::Identifier)
@@ -161,9 +120,9 @@ double Parser::parsePrimary()
         std::string name = current_.text;
         readNextToken();
         expect(TokenType::LeftParenthesis, "После имени функции ожидалась скобка '('");
-        double argument = parseSum();
+        double argument = parseExpression(0, depth + 1);
         expect(TokenType::RightParenthesis, "После аргумента ожидалась скобка ')'");
-        return plugins_.call(name, argument); // Менеджер плагинов находит функцию и вызывает её
+        return plugins_.call(name, argument);
     }
     throw error("Ожидалось число, функция или выражение в скобках", current_.position);
 }

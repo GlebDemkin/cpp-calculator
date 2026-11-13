@@ -16,18 +16,15 @@ private:
     Lexer lexer_;
     Token current_;
     PluginManager const& plugins_;
-    unsigned depth_ = 0;
 
     void readNextToken() 
     { 
         current_ = lexer_.next();  // Получить следующий токен
     }
     void expect(TokenType kind, std::string const& message);
-    double parseSum();
-    double parseProduct();
-    double parseUnary();
-    double parsePower();
-    double parsePrimary();
+    double parseExpression(int minPriority = 0, unsigned depth = 1);
+    double parseOperand(unsigned depth);
+    double parsePrimary(unsigned depth);
 };
 
 }

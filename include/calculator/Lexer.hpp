@@ -8,7 +8,7 @@ namespace calculator
 
 enum class TokenType
 {
-    Number, Identifier, Plus, Minus, Multiply, Divide, Power,
+    Number, Identifier, Operator,
     LeftParenthesis, RightParenthesis, End
 };
 
@@ -18,6 +18,7 @@ struct Token
     double number  = 0;
     std::string text;
     std::size_t position = 0;
+    char symbol = '\0';
 };
 
 class Lexer 

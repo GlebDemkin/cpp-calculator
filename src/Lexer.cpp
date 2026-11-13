@@ -1,4 +1,5 @@
 #include "calculator/Lexer.hpp"
+#include "BinaryOperators.hpp"
 
 #include <stdexcept>
 
@@ -129,14 +130,16 @@ Token Lexer::readSymbolToken()
     ++_position;
     switch (value)
     {
-    case '+': token.kind = TokenType::Plus; break;
-    case '-': token.kind = TokenType::Minus; break;
-    case '*': token.kind = TokenType::Multiply; break;
-    case '/': token.kind = TokenType::Divide; break;
-    case '^': token.kind = TokenType::Power; break;
     case '(': token.kind = TokenType::LeftParenthesis; break;
     case ')': token.kind = TokenType::RightParenthesis; break;
-    default: throw error("Недопустимый символ", token.position);
+    default:
+        if (operators::findBinaryOperator(value) == nullptr)
+        {
+            throw error("Недопустимый символ", token.position);
+        }
+        token.kind = TokenType::Operator;
+        token.symbol = value;
+        break;
     }
     return token;
 }
