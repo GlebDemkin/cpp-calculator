@@ -7,10 +7,10 @@
 #include <string>
 #include <vector>
 
-namespace calculator 
+namespace calculator
 {
 
-class PluginManager 
+class PluginManager
 {
 public:
     std::vector<std::string> loadDirectory(std::filesystem::path const& directory);
@@ -23,7 +23,7 @@ private:
         CalculatorEvaluate evaluate;
     };
 
-    std::map<std::string, LoadedPlugin> functions_;
+    std::map<std::string, LoadedPlugin> _functions;
 };
 
 }

@@ -2,16 +2,16 @@
 
 #include "calculator/PluginManager.hpp"
 
-namespace calculator 
+namespace calculator
 {
 
-class Application 
+class Application
 {
 public:
     int run();
 
 private:
-    PluginManager plugins_; // Отвечает за загрузку библиотек и поиск функций по имени
+    PluginManager _plugins; // Отвечает за загрузку библиотек и поиск функций по имени
 };
 
 }

@@ -7,14 +7,14 @@
 
 namespace calculator
 {
-namespace 
+namespace
 {
 
-std::filesystem::path executableDirectory() 
+std::filesystem::path executableDirectory()
 {
     wchar_t path[MAX_PATH];
     DWORD length = GetModuleFileNameW(nullptr, path, MAX_PATH);
-    if (length == 0 || length >= MAX_PATH) 
+    if (length == 0 || length >= MAX_PATH)
     {
         throw std::runtime_error("Не удалось получить путь к calc.exe");
     }
@@ -23,16 +23,16 @@ std::filesystem::path executableDirectory()
 
 }
 
-int Application::run() 
+int Application::run()
 {
     // Настройка кодировки консоли для ввода и вывода
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 
-    try 
+    try
     {
         // Загрузка плагинов
-        for (auto const& message : plugins_.loadDirectory(executableDirectory() / "plugins")) 
+        for (auto const& message : _plugins.loadDirectory(executableDirectory() / "plugins"))
         {
             std::cerr << message << '\n'; // Выводим ошибки, если они есть
         }
@@ -41,44 +41,44 @@ int Application::run()
         std::cout << std::setprecision(15); // Устанавливаем точность вывода чисел до 15 значащих цифр
 
         std::string line;
-        while (std::cout << "> " && std::getline(std::cin, line)) 
+        while (std::cout << "> " && std::getline(std::cin, line))
         {
-            if (line == "exit") 
+            if (line == "exit")
             {
                 break;
             }
-            
-            if (line.find_first_not_of(" \t\r\n") == std::string::npos) 
+
+            if (line.find_first_not_of(" \t\r\n") == std::string::npos)
             {
                 continue; // Пропускаем пустой ввод
             }
-            
-            try 
+
+            try
             {
-                Parser parser(line, plugins_);
+                Parser parser(line, _plugins);
                 double result = parser.evaluate();
                 std::cout << "= " << result << '\n';
-            } 
-            catch (std::exception const& error) 
+            }
+            catch (std::exception const& error)
             {
                 std::cerr << "Ошибка: " << error.what() << '\n';
-            } 
-            catch (...) 
+            }
+            catch (...)
             {
                 std::cerr << "Ошибка: неизвестное исключение\n";
             }
         }
-        if (std::cin.bad()) 
+        if (std::cin.bad())
         {
             throw std::runtime_error("Ошибка чтения ввода");
         }
         return 0;
-    } 
-    catch (std::exception const& error) 
+    }
+    catch (std::exception const& error)
     {
         std::cerr << "Не удалось запустить калькулятор: " << error.what() << '\n';
-    } 
-    catch (...) 
+    }
+    catch (...)
     {
         std::cerr << "Не удалось запустить калькулятор: неизвестное исключение\n";
     }

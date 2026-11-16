@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace calculator 
+namespace calculator
 {
 
 /*
@@ -12,32 +12,32 @@ LoadLibraryW() просит Windows загрузить DLL в процесс
 Это позволяет использовать пути с кириллицей
 */
 
-SharedLibrary::SharedLibrary(std::filesystem::path const& path) : module_(LoadLibraryW(path.c_str())) 
+SharedLibrary::SharedLibrary(std::filesystem::path const& path) : _module(LoadLibraryW(path.c_str()))
 {
-    if (module_ == nullptr) 
+    if (_module == nullptr)
     {
         throw std::runtime_error("Не удалось загрузить DLL");
     }
 }
 
-SharedLibrary::~SharedLibrary() 
+SharedLibrary::~SharedLibrary()
 {
-    if (module_ != nullptr) 
+    if (_module != nullptr)
     {
-        FreeLibrary(module_);
+        FreeLibrary(_module);
     }
 }
 
 // После передачи владения старый объект не должен освобождать DLL
-SharedLibrary::SharedLibrary(SharedLibrary&& other) noexcept : module_(other.module_) 
+SharedLibrary::SharedLibrary(SharedLibrary&& other) noexcept : _module(other._module)
 {
-    other.module_ = nullptr;
+    other._module = nullptr;
 }
 
-FARPROC SharedLibrary::symbol(char const* name) const 
+FARPROC SharedLibrary::symbol(char const* name) const
 {
-    auto address = GetProcAddress(module_, name);
-    if (address == nullptr) 
+    auto address = GetProcAddress(_module, name);
+    if (address == nullptr)
     {
         throw std::runtime_error(std::string("В DLL нет функции: ") + name);
     }

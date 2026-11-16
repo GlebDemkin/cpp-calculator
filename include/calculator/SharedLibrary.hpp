@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <filesystem>
 
-namespace calculator 
+namespace calculator
 {
 
 class SharedLibrary // Владеет загруженной DLL
@@ -23,7 +23,7 @@ private:
     HMODULE — тип Windows, представляющий дескриптор загруженного модуля
     Windows возвращает его при загрузке DLL, а мы передаём его в последующие вызовы для работы с этой библиотекой
     */
-    HMODULE module_ = nullptr;
+    HMODULE _module = nullptr;
 };
 
 }

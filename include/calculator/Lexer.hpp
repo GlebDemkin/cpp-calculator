@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <string>
 
-namespace calculator 
+namespace calculator
 {
 
 enum class TokenType
@@ -12,16 +12,16 @@ enum class TokenType
     LeftParenthesis, RightParenthesis, End
 };
 
-struct Token 
+struct Token
 {
     TokenType kind = TokenType::End;
-    double number  = 0;
+    double number = 0;
     std::string text;
     std::size_t position = 0;
     char symbol = '\0';
 };
 
-class Lexer 
+class Lexer
 {
 public:
     explicit Lexer(std::string const& input);

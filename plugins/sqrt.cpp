@@ -3,10 +3,10 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace 
+namespace
 {
 
-double evaluateSqrt(double value) 
+double evaluateSqrt(double value)
 {
     if (value < 0)
     {
@@ -19,7 +19,7 @@ CalculatorPlugin const plugin{"sqrt", evaluateSqrt};
 
 }
 
-extern "C" __declspec(dllexport) CalculatorPlugin const* calculator_plugin() noexcept 
+extern "C" __declspec(dllexport) CalculatorPlugin const* calculator_plugin() noexcept
 {
     return &plugin;
 }

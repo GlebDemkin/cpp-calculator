@@ -2,7 +2,7 @@
 
 using CalculatorEvaluate = double (*)(double);
 
-struct CalculatorPlugin 
+struct CalculatorPlugin
 {
     const char* name;
     CalculatorEvaluate evaluate;

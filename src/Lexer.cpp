@@ -3,29 +3,29 @@
 
 #include <stdexcept>
 
-namespace calculator 
+namespace calculator
 {
-namespace 
+namespace
 {
 
-bool digit(char value) 
-{ 
-    return value >= '0' && value <= '9';  // Распознаёт цифры
+bool digit(char value)
+{
+    return value >= '0' && value <= '9'; // Распознаёт цифры
 }
 
-bool letter(char value) 
+bool letter(char value)
 {
     return (value >= 'a' && value <= 'z') || (value >= 'A' && value <= 'Z') || value == '_'; // Распознаёт буквы и нижнее подчёркивание
 }
 
-bool space(char value) 
+bool space(char value)
 {
     return value == ' ' || value == '\t' || value == '\r' || value == '\n'; // Распознаёт пробел, табуляцию и переводы строк
 }
 
-std::runtime_error error(std::string const& message, std::size_t position) 
+std::runtime_error error(std::string const& message, std::size_t position)
 {
-    return std::runtime_error(message + " (позиция " + std::to_string(position + 1) + ")"); 
+    return std::runtime_error(message + " (позиция " + std::to_string(position + 1) + ")");
 }
 
 }
