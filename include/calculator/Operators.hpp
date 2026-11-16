@@ -41,6 +41,9 @@ inline double power(double base, double exponent)
     return std::pow(base, exponent);
 }
 
+// Знак связывает сильнее умножения, но слабее степени: -2^2 = -(2^2).
+inline constexpr int unaryPriority = 30;
+
 inline constexpr BinaryOperator binaryOperators[] =
 {
     {'+', 10, Associativity::Left,  [](double left, double right) { return left + right; }},

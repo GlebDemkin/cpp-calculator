@@ -1,5 +1,5 @@
 #include "calculator/Lexer.hpp"
-#include "BinaryOperators.hpp"
+#include "calculator/Operators.hpp"
 
 #include <stdexcept>
 

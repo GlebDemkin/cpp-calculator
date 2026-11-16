@@ -23,8 +23,7 @@ private:
     }
     void expect(TokenType kind, std::string const& message);
     double parseExpression(int minPriority = 0, unsigned depth = 1);
-    double parseOperand(unsigned depth);
-    double parsePrimary(unsigned depth);
+    double parseValue(unsigned depth);
 };
 
 }
