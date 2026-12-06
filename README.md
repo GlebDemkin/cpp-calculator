@@ -45,5 +45,3 @@ cmake --build build --config Debug
 ```
 
 CMake размещает `funcsin.dll`, `funcln.dll` и `funcsqrt.dll` в `build/bin/Debug/plugins`. Для следующих запусков достаточно команды запуска, после изменения исходников сначала нужно повторить сборку. Для Release нужно заменить `Debug` на `Release` в команде сборки и пути к exe.
-
-[Пул-реквест №1 с реализацией калькулятора](https://github.com/GlebDemkin/cpp-calculator/pull/1)
